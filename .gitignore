@@ -1,0 +1,38 @@
+# === Python / backend ===
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+env/
+
+# === Node / frontend ===
+node_modules/
+dist/
+.next/
+.vite/
+
+# === Databases (local dev data + backups) ===
+*.db
+*.db.bak
+*.sqlite
+*.sqlite3
+
+# === Secrets — never commit real credentials ===
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# === Logs ===
+*.log
+
+# === Uploaded user files ===
+uploads/
+
+# === Editor / OS ===
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

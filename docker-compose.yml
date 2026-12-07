@@ -1,0 +1,46 @@
+# Local dev / preview for LUXE (backend + frontend).
+#
+# Backend: FastAPI on :8000 (SQLite by default; set DATABASE_URL for Postgres)
+# Frontend: Vite dev server on :5173, proxying /api -> backend
+#
+# Usage:
+#   cd "Apple Store project"
+#   docker compose up --build
+#   # frontend  -> http://localhost:5173
+#   # backend    -> http://localhost:8000/docs
+#
+# For production with Postgres, add a `db` service (postgres:16) and point
+# DATABASE_URL / DATABASE_URL env vars at it.
+
+services:
+  backend:
+    build: ./backend
+    working_dir: /app
+    environment:
+      # Point the backend at a shared SQLite volume for local persistence.
+      DATABASE_URL: "sqlite+aiosqlite:////data/luxe.db"
+      CORS_ORIGINS: "http://localhost:5173,http://localhost:3000"
+      SECRET_KEY: "change-me-for-real-deploys"
+      GOOGLE_CLIENT_ID: ""
+    volumes:
+      - luxe_data:/data
+      - luxe_uploads:/app/uploads
+    command: ["uvicorn", "app:app", "--host", "0.0.0.0", "--port", "8000"]
+    ports:
+      - "8000:8000"
+
+  frontend:
+    image: node:20-slim
+    working_dir: /app
+    volumes:
+      - ./frontend:/app
+    command: sh -c "npm install && npm run dev -- --host 0.0.0.0"
+    environment:
+      # Vite dev server proxies /api -> backend (see vite.config.ts).
+      # If your backend is NOT on this host, set VITE_API_BASE instead.
+    ports:
+      - "5173:5173"
+
+volumes:
+  luxe_data:
+  luxe_uploads:
